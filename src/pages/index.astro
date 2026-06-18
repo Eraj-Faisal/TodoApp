@@ -1,0 +1,1399 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TodoStats from '../components/TodoStats.astro';
+import TodoItem from '../components/TodoItem.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+---
+
+<Layout title="Taskboard — Manage tasks with speed.">
+  <div class="flex flex-col min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-canvas/80 backdrop-blur-subtle border-b border-hairline transition-theme">
+      <div class="max-w-[1400px] mx-auto px-lg h-16 flex items-center justify-between">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-sm group select-none">
+          <div class="w-6 h-6 bg-ink dark:bg-canvas rounded-xs flex items-center justify-center transition-theme group-hover:scale-105 duration-200">
+            <svg class="w-4 h-4 text-on-primary fill-none stroke-current stroke-2.5" viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span class="text-body-sm-strong tracking-tight uppercase font-mono text-ink">Taskboard.</span>
+        </a>
+
+        <!-- Middle status indicator -->
+        <div class="hidden md:flex items-center gap-xs text-caption-mono text-body bg-canvas-soft-2 border border-hairline px-sm py-1 rounded-pill-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+          <span id="cloud-sync-text">Synced to LocalStorage</span>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="flex items-center gap-sm">
+          <!-- Command Palette Trigger Button -->
+          <button id="header-palette-btn" type="button" class="flex items-center gap-xs px-sm h-8 bg-canvas hover:bg-canvas-soft-2 border border-hairline rounded-sm text-body-sm-strong text-body hover:text-ink transition-theme duration-150 cursor-pointer" title="Open Command Palette (Ctrl+K)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.602 10.602z"></path>
+            </svg>
+            <span class="hidden sm:inline">Commands</span>
+            <kbd class="hidden sm:inline bg-canvas-soft-2 border border-hairline-strong text-[9px] font-mono px-xs py-0.5 rounded-sm">⌘K</kbd>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="theme-toggle-btn" type="button" class="w-8 h-8 rounded-full border border-hairline bg-canvas hover:bg-canvas-soft-2 text-ink flex items-center justify-center transition-theme duration-150 cursor-pointer" title="Toggle Theme (D)">
+            <!-- Sun Icon (shown in light mode) -->
+            <svg class="sun-icon w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21m8.968-8.968h-2.25m-13.5 0h-2.25m15.364-7.864l-1.591 1.591M6.343 17.657l-1.591 1.591m12.022 0l-1.591-1.591M6.343 6.343L4.752 7.934M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"></path>
+            </svg>
+            <!-- Moon Icon (shown in dark mode) -->
+            <svg class="moon-icon w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero decoration with Mesh Gradient -->
+    <div class="relative overflow-hidden bg-canvas border-b border-hairline py-2xl transition-theme">
+      <!-- Ambient mesh gradient backdrops -->
+      <div class="absolute inset-0 z-0 pointer-events-none opacity-20 dark:opacity-10 transition-opacity">
+        <div class="absolute top-[-20%] left-[20%] w-[500px] h-[300px] rounded-full bg-gradient-to-r from-gradient-develop-start to-gradient-develop-end filter blur-[80px]"></div>
+        <div class="absolute bottom-[-10%] right-[10%] w-[400px] h-[350px] rounded-full bg-gradient-to-r from-gradient-preview-start to-gradient-preview-end filter blur-[100px]"></div>
+      </div>
+
+      <div class="relative z-10 max-w-[1400px] mx-auto px-lg text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-lg">
+        <div>
+          <span class="text-caption-mono text-link uppercase tracking-wider font-semibold">Develop. Preview. Ship.</span>
+          <h1 class="text-display-lg mt-xs text-ink font-semibold">Manage tasks with speed.</h1>
+          <p class="text-body-lg text-body mt-sm max-w-xl">
+            A minimal, fast dashboard engineered to optimize task management with spaces, subtasks, keyboard workflows, and stark design.
+          </p>
+        </div>
+        
+        <!-- Primary Action -->
+        <button id="hero-create-task-btn" type="button" class="w-full md:w-auto px-lg h-12 bg-primary hover:bg-ink hover:opacity-90 dark:hover:opacity-95 text-on-primary text-button-lg rounded-pill shadow-lvl-3 transition-theme font-medium flex items-center justify-center gap-xs cursor-pointer select-none">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
+          </svg>
+          <span>Create Task</span>
+          <kbd class="hidden sm:inline bg-on-primary/10 border border-on-primary/20 text-[9px] font-mono px-xs py-0.5 rounded-sm ml-sm">N</kbd>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1400px] w-full mx-auto px-lg py-xl flex flex-col md:flex-row gap-xl">
+      <!-- Sidebar / Folders -->
+      <aside class="w-full md:w-[260px] shrink-0">
+        <div class="sticky top-24 space-y-lg">
+          <!-- Folder Title -->
+          <div>
+            <h4 class="text-caption-mono uppercase tracking-wider text-mute mb-sm">Folders / Spaces</h4>
+            
+            <!-- Folder List -->
+            <nav id="spaces-nav-list" class="space-y-[2px]" aria-label="Spaces Navigation">
+              <!-- Dynamically populated spaces list -->
+            </nav>
+          </div>
+
+          <!-- Add Folder Console -->
+          <div class="bg-canvas border border-hairline rounded-md p-md shadow-lvl-2 transition-theme">
+            <h5 class="text-caption-mono uppercase tracking-wider text-body mb-sm">Create Space</h5>
+            <form id="create-space-form" class="space-y-xs">
+              <input type="text" id="new-space-name-input" placeholder="Space title..." class="w-full bg-canvas border border-hairline rounded-sm px-sm py-xs h-8 text-body-sm text-ink focus:outline-none focus:border-hairline-strong transition-theme" required maxlength="16" />
+              <button type="submit" class="w-full h-8 bg-canvas-soft-2 hover:bg-canvas-soft border border-hairline hover:border-hairline-strong text-body-sm-strong text-ink rounded-sm transition-theme flex items-center justify-center gap-xxs cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
+                </svg>
+                <span>Add Folder</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Quick Shortcuts Legend -->
+          <div class="hidden md:block border border-hairline bg-canvas-soft-2 rounded-md p-md text-caption font-mono text-mute transition-theme">
+            <h5 class="text-caption-mono uppercase tracking-wider text-body mb-xs font-semibold">Shortcuts</h5>
+            <div class="space-y-xxs">
+              <div class="flex justify-between"><span>Open Palette</span><kbd class="bg-canvas border border-hairline px-1 rounded-sm text-[10px]">⌘K</kbd></div>
+              <div class="flex justify-between"><span>New Task</span><kbd class="bg-canvas border border-hairline px-1 rounded-sm text-[10px]">N</kbd></div>
+              <div class="flex justify-between"><span>New Folder</span><kbd class="bg-canvas border border-hairline px-1 rounded-sm text-[10px]">S</kbd></div>
+              <div class="flex justify-between"><span>Toggle Theme</span><kbd class="bg-canvas border border-hairline px-1 rounded-sm text-[10px]">D</kbd></div>
+              <div class="flex justify-between"><span>Clear Done</span><kbd class="bg-canvas border border-hairline px-1 rounded-sm text-[10px]">C</kbd></div>
+              <div class="flex justify-between"><span>Close Modals</span><kbd class="bg-canvas border border-hairline px-1 rounded-sm text-[10px]">ESC</kbd></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main task column -->
+      <section class="flex-1 min-w-0" aria-label="Tasks panel">
+        <!-- Stats dashboard component -->
+        <TodoStats />
+
+        <!-- Filter bar -->
+        <div class="bg-canvas border border-hairline rounded-md p-md mb-lg shadow-lvl-2 transition-theme flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+          <!-- Filters (Tabs / status selector) -->
+          <div class="flex items-center gap-xxs overflow-x-auto pb-sm sm:pb-0 scrollbar-none" id="status-filter-pills" role="tablist">
+            <button type="button" class="tab-pill px-md h-8 text-body-sm font-medium rounded-pill-sm cursor-pointer border border-transparent transition-all select-none hover:bg-canvas-soft-2 text-mute active-pill" data-status="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="tab-pill px-md h-8 text-body-sm font-medium rounded-pill-sm cursor-pointer border border-transparent transition-all select-none hover:bg-canvas-soft-2 text-mute" data-status="active" role="tab" aria-selected="false">Active</button>
+            <button type="button" class="tab-pill px-md h-8 text-body-sm font-medium rounded-pill-sm cursor-pointer border border-transparent transition-all select-none hover:bg-canvas-soft-2 text-mute" data-status="completed" role="tab" aria-selected="false">Completed</button>
+            <button type="button" class="tab-pill px-md h-8 text-body-sm font-medium rounded-pill-sm cursor-pointer border border-transparent transition-all select-none hover:bg-canvas-soft-2 text-mute" data-status="overdue" role="tab" aria-selected="false">Overdue</button>
+          </div>
+
+          <!-- Search + Priority + Sort Controls -->
+          <div class="flex flex-wrap items-center gap-xs">
+            <!-- Search field -->
+            <div class="relative flex-1 sm:flex-initial">
+              <input type="text" id="task-search-input" placeholder="Search tasks..." class="w-full sm:w-44 bg-canvas border border-hairline rounded-sm pl-lg pr-sm py-xxs h-8 text-body-sm text-ink focus:outline-none focus:border-hairline-strong transition-theme" />
+              <svg class="w-3.5 h-3.5 text-mute absolute left-2 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.602 10.602z"></path>
+              </svg>
+            </div>
+
+            <!-- Priority selector dropdown -->
+            <select id="priority-filter-select" class="bg-canvas border border-hairline rounded-sm px-xs py-xxs h-8 text-body-sm text-body focus:outline-none focus:border-hairline-strong transition-theme cursor-pointer select-none" aria-label="Filter by priority">
+              <option value="all">All Priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+
+            <!-- Sort option dropdown -->
+            <select id="task-sort-select" class="bg-canvas border border-hairline rounded-sm px-xs py-xxs h-8 text-body-sm text-body focus:outline-none focus:border-hairline-strong transition-theme cursor-pointer select-none" aria-label="Sort options">
+              <option value="created-desc">Created (Newest)</option>
+              <option value="created-asc">Created (Oldest)</option>
+              <option value="due-asc">Due Date (Soonest)</option>
+              <option value="priority-desc">Priority (Highest)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Task List Viewport -->
+        <div id="todo-list-container" class="space-y-sm">
+          <!-- Dynamic Task Item elements will be populated here -->
+        </div>
+
+        <!-- Empty State Container -->
+        <div id="todo-empty-state" class="bg-canvas-soft border border-hairline border-dashed rounded-lg p-xl text-center shadow-lvl-1 transition-theme hidden">
+          <div class="w-12 h-12 rounded-full border border-hairline-strong flex items-center justify-center mx-auto mb-md bg-canvas">
+            <svg class="w-6 h-6 text-body" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.377 2.24a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 3a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 3a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"></path>
+            </svg>
+          </div>
+          <h4 class="text-body-md-strong text-ink">No tasks found.</h4>
+          <p class="text-body-sm text-body mt-xs max-w-sm mx-auto">There are no tasks matching your filters. Create a new task to get started on your developer workspace.</p>
+          <button id="empty-state-create-btn" type="button" class="mt-lg px-md h-9 bg-primary hover:bg-ink text-on-primary text-button-md rounded-pill shadow-lvl-2 transition-theme inline-flex items-center gap-xxs cursor-pointer font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
+            </svg>
+            <span>Create Task</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Create Task Modal Dialog -->
+    <div id="create-task-modal" class="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-md backdrop-blur-subtle bg-black/30 dark:bg-black/60 hidden transition-opacity duration-200 opacity-0">
+      <div class="bg-canvas border border-hairline rounded-lg w-full max-w-lg overflow-hidden shadow-lvl-5 transition-transform duration-200 scale-95 flex flex-col">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-lg py-md border-b border-hairline">
+          <h3 class="text-body-md-strong text-ink">Create a new task.</h3>
+          <button type="button" id="modal-close-btn" class="text-body hover:text-ink cursor-pointer" title="Close modal">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Body Form -->
+        <form id="create-task-form" class="p-lg space-y-md">
+          <!-- Title -->
+          <div class="space-y-xxs">
+            <label for="task-title-input" class="text-caption-mono text-body uppercase tracking-wider">Title *</label>
+            <input type="text" id="task-title-input" placeholder="e.g. Bump build packages" class="w-full bg-canvas border border-hairline rounded-sm px-sm py-sm h-10 text-body-sm text-ink focus:outline-none focus:border-hairline-strong transition-theme" required autocomplete="off" />
+          </div>
+
+          <!-- Description -->
+          <div class="space-y-xxs">
+            <label for="task-desc-input" class="text-caption-mono text-body uppercase tracking-wider">Description</label>
+            <textarea id="task-desc-input" placeholder="Optional details..." class="w-full min-h-[72px] bg-canvas border border-hairline rounded-sm p-sm text-body-sm text-ink focus:outline-none focus:border-hairline-strong transition-theme resize-y"></textarea>
+          </div>
+
+          <!-- Dropdowns row -->
+          <div class="grid grid-cols-2 gap-sm">
+            <!-- Space / Folder -->
+            <div class="space-y-xxs">
+              <label for="task-space-select" class="text-caption-mono text-body uppercase tracking-wider">Space</label>
+              <select id="task-space-select" class="w-full bg-canvas border border-hairline rounded-sm px-sm py-xs h-10 text-body-sm text-ink focus:outline-none focus:border-hairline-strong transition-theme cursor-pointer select-none">
+                <!-- Dynamically filled spaces -->
+              </select>
+            </div>
+
+            <!-- Due Date -->
+            <div class="space-y-xxs">
+              <label for="task-duedate-input" class="text-caption-mono text-body uppercase tracking-wider">Due Date</label>
+              <input type="date" id="task-duedate-input" class="w-full bg-canvas border border-hairline rounded-sm px-sm py-xs h-10 text-body-sm text-ink focus:outline-none focus:border-hairline-strong transition-theme cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Priority segmented selection -->
+          <div class="space-y-xs">
+            <span class="text-caption-mono text-body uppercase tracking-wider">Priority</span>
+            <div class="grid grid-cols-4 gap-xxs" id="priority-segmented-control" role="radiogroup" aria-label="Select priority">
+              <button type="button" class="priority-btn px-xs h-9 text-caption-mono border border-hairline rounded-sm cursor-pointer hover:bg-canvas-soft-2 text-mute font-semibold transition-theme select-none uppercase tracking-wider" data-val="low" role="radio" aria-checked="false">Low</button>
+              <button type="button" class="priority-btn px-xs h-9 text-caption-mono border border-hairline rounded-sm cursor-pointer hover:bg-canvas-soft-2 text-mute font-semibold transition-theme select-none uppercase tracking-wider active-priority" data-val="medium" role="radio" aria-checked="true">Med</button>
+              <button type="button" class="priority-btn px-xs h-9 text-caption-mono border border-hairline rounded-sm cursor-pointer hover:bg-canvas-soft-2 text-mute font-semibold transition-theme select-none uppercase tracking-wider" data-val="high" role="radio" aria-checked="false">High</button>
+              <button type="button" class="priority-btn px-xs h-9 text-caption-mono border border-hairline rounded-sm cursor-pointer hover:bg-canvas-soft-2 text-mute font-semibold transition-theme select-none uppercase tracking-wider" data-val="urgent" role="radio" aria-checked="false">Urgent</button>
+            </div>
+          </div>
+
+          <!-- Subtasks checklist input summary -->
+          <div class="text-[11px] text-mute flex items-center gap-xs font-mono pt-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>Tip: You can add subtasks and detailed markdown notes once the task is created!</span>
+          </div>
+
+          <!-- Footer CTAs -->
+          <div class="flex items-center justify-end gap-sm pt-sm border-t border-hairline">
+            <button type="button" id="modal-cancel-btn" class="px-md h-9 bg-canvas hover:bg-canvas-soft-2 border border-hairline hover:border-hairline-strong text-body-sm-strong text-ink rounded-pill transition-theme cursor-pointer select-none font-medium">Cancel</button>
+            <button type="submit" class="px-lg h-9 bg-primary hover:bg-ink text-on-primary text-body-sm-strong rounded-pill shadow-lvl-2 transition-theme cursor-pointer select-none font-medium">Create Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Templates definitions -->
+    <TodoItem />
+    <CommandPalette />
+
+    <!-- Footer -->
+    <footer class="bg-canvas border-t border-hairline mt-6xl py-3xl transition-theme">
+      <div class="max-w-[1400px] mx-auto px-lg flex flex-col md:flex-row items-center justify-between gap-md text-caption font-mono text-mute select-none">
+        <div class="flex items-center gap-xs">
+          <div class="w-4 h-4 bg-ink dark:bg-canvas rounded-[2px] flex items-center justify-center">
+            <svg class="w-3.5 h-3.5 text-on-primary fill-none stroke-current stroke-2.5" viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span>Taskboard Task Manager © 2026.</span>
+        </div>
+        
+        <div class="flex items-center gap-lg">
+          <span>A Vercel-inspired stark theme.</span>
+          <button type="button" id="footer-reset-btn" class="hover:text-ink hover:underline cursor-pointer">Reset App State</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+</Layout>
+
+<!-- Custom styling overrides for index components -->
+<style>
+  /* Styling classes for selected states */
+  .active-pill {
+    background-color: var(--primary) !important;
+    color: var(--on-primary) !important;
+  }
+  
+  .active-priority {
+    background-color: var(--primary) !important;
+    color: var(--on-primary) !important;
+    border-color: var(--primary) !important;
+  }
+
+  .active-space-row {
+    background-color: var(--canvas-soft-2) !important;
+    border-left-color: var(--primary) !important;
+    font-weight: 500 !important;
+  }
+</style>
+
+<!-- Client State Controller Script -->
+<script>
+  // Simple markdown renderer for code blocks, bold text, lists, and linebreaks
+  function renderMarkdown(text: string): string {
+    if (!text) return '';
+    let html = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    
+    // Bold: **text**
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    
+    // Inline Code: `code`
+    html = html.replace(/`(.*?)`/g, '<code class="bg-canvas-soft border border-hairline px-1 py-0.5 rounded text-xs font-mono text-error-deep">$1</code>');
+    
+    // Bullet lists: - item or * item
+    html = html.replace(/^(?:-|\*)\s+(.*?)$/gm, '<li class="ml-4 list-disc">$1</li>');
+    
+    // Paragraph double spacing
+    html = html.replace(/\n\n/g, '</p><p class="mt-2">');
+    
+    // Line breaks
+    html = html.replace(/\n/g, '<br />');
+
+    return `<p>${html}</p>`;
+  }
+
+  // Interfaces
+  interface SubTask {
+    id: string;
+    title: string;
+    completed: boolean;
+  }
+
+  interface Task {
+    id: string;
+    title: string;
+    description: string;
+    priority: 'urgent' | 'high' | 'medium' | 'low';
+    dueDate: string;
+    completed: boolean;
+    spaceId: string;
+    subtasks: SubTask[];
+    createdAt: number;
+  }
+
+  interface Space {
+    id: string;
+    name: string;
+  }
+
+  // Default values seeds
+  const DEFAULT_SPACES: Space[] = [
+    { id: 'inbox', name: 'Inbox' },
+    { id: 'personal', name: 'Personal' },
+    { id: 'work', name: 'Work' },
+    { id: 'side-projects', name: 'Side Projects' }
+  ];
+
+  const DEFAULT_TASKS: Task[] = [
+    {
+      id: 'task-1',
+      title: 'Deploy production release.',
+      description: 'Check final build artifact sizes and confirm CDN node caches are flushed.',
+      priority: 'urgent',
+      dueDate: new Date().toISOString().split('T')[0], // Today
+      completed: false,
+      spaceId: 'work',
+      subtasks: [
+        { id: 'sub-1', title: 'Run automated end-to-end checks', completed: true },
+        { id: 'sub-2', title: 'Verify TLS certificate validity', completed: true },
+        { id: 'sub-3', title: 'Deploy main branch onto production CDN', completed: false },
+        { id: 'sub-4', title: 'Perform live smoke test on homepage', completed: false }
+      ],
+      createdAt: Date.now() - 3600000 * 2
+    },
+    {
+      id: 'task-2',
+      title: 'Review UI code for Web Guidelines compliance.',
+      description: 'Check button touch targets, color contrast thresholds, and stacked shadow settings in Layout components.',
+      priority: 'high',
+      dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0], // Tomorrow
+      completed: false,
+      spaceId: 'work',
+      subtasks: [
+        { id: 'sub-5', title: 'Audit contrast index using Axe tests', completed: false },
+        { id: 'sub-6', title: 'Inspect button bounds on mobile grids', completed: false }
+      ],
+      createdAt: Date.now() - 3600000 * 5
+    },
+    {
+      id: 'task-3',
+      title: 'Refactor layout state machine core.',
+      description: 'Consolidate multiple redundant observers. Add robust `localStorage` sync event checks.',
+      priority: 'medium',
+      dueDate: '',
+      completed: true,
+      spaceId: 'side-projects',
+      subtasks: [],
+      createdAt: Date.now() - 86400000
+    },
+    {
+      id: 'task-4',
+      title: 'Order spare keycaps.',
+      description: 'Stark black-and-ink replacements from customized layouts.',
+      priority: 'low',
+      dueDate: new Date(Date.now() + 86400000 * 4).toISOString().split('T')[0],
+      completed: false,
+      spaceId: 'personal',
+      subtasks: [],
+      createdAt: Date.now() - 86400000 * 2
+    }
+  ];
+
+  // Core App State
+  let spaces: Space[] = [];
+  let tasks: Task[] = [];
+  let activeSpaceId: string = 'all';
+  let activeFilters = {
+    status: 'all', // all, active, completed, overdue
+    priority: 'all', // all, urgent, high, medium, low
+    search: '',
+    sort: 'created-desc' // created-desc, created-asc, due-asc, priority-desc
+  };
+  let activeModalPriority: 'urgent' | 'high' | 'medium' | 'low' = 'medium';
+
+  // DOM Elements cache
+  const spacesNavList = document.getElementById('spaces-nav-list')!;
+  const todoListContainer = document.getElementById('todo-list-container')!;
+  const todoEmptyState = document.getElementById('todo-empty-state')!;
+  const taskSearchInput = document.getElementById('task-search-input') as HTMLInputElement;
+  const priorityFilterSelect = document.getElementById('priority-filter-select') as HTMLSelectElement;
+  const taskSortSelect = document.getElementById('task-sort-select') as HTMLSelectElement;
+  const statusFilterPills = document.getElementById('status-filter-pills')!;
+  const createSpaceForm = document.getElementById('create-space-form') as HTMLFormElement;
+  const newSpaceNameInput = document.getElementById('new-space-name-input') as HTMLInputElement;
+  const footerResetBtn = document.getElementById('footer-reset-btn')!;
+
+  // Modals & Palette elements
+  const createCentredBtn = document.getElementById('hero-create-task-btn')!;
+  const emptyStateCreateBtn = document.getElementById('empty-state-create-btn')!;
+  const createTaskModal = document.getElementById('create-task-modal')!;
+  const modalCloseBtn = document.getElementById('modal-close-btn')!;
+  const modalCancelBtn = document.getElementById('modal-cancel-btn')!;
+  const createTaskForm = document.getElementById('create-task-form') as HTMLFormElement;
+  const taskTitleInput = document.getElementById('task-title-input') as HTMLInputElement;
+  const taskDescInput = document.getElementById('task-desc-input') as HTMLTextAreaElement;
+  const taskSpaceSelect = document.getElementById('task-space-select') as HTMLSelectElement;
+  const taskDuedateInput = document.getElementById('task-duedate-input') as HTMLInputElement;
+  const prioritySegmentedControl = document.getElementById('priority-segmented-control')!;
+  const themeToggleBtn = document.getElementById('theme-toggle-btn')!;
+
+  // Command Palette
+  const commandPalette = document.getElementById('command-palette')!;
+  const paletteSearchInput = document.getElementById('palette-search-input') as HTMLInputElement;
+  const paletteResultsList = document.getElementById('palette-results-list')!;
+  const paletteDynamicSpaces = document.getElementById('palette-dynamic-spaces')!;
+  const paletteCloseBtn = document.getElementById('palette-close-btn')!;
+  const headerPaletteBtn = document.getElementById('header-palette-btn')!;
+
+  // Stats Card triggers
+  const statsUrgentCard = document.getElementById('stats-urgent-card')!;
+
+  // Initial State Loading
+  function init() {
+    // Load spaces
+    const localSpaces = localStorage.getItem('spaces');
+    if (localSpaces) {
+      spaces = JSON.parse(localSpaces);
+    } else {
+      spaces = [...DEFAULT_SPACES];
+      localStorage.setItem('spaces', JSON.stringify(spaces));
+    }
+
+    // Load tasks
+    const localTasks = localStorage.getItem('tasks');
+    if (localTasks) {
+      tasks = JSON.parse(localTasks);
+    } else {
+      tasks = [...DEFAULT_TASKS];
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    // Load active space
+    const savedActiveSpace = localStorage.getItem('activeSpaceId');
+    if (savedActiveSpace && (savedActiveSpace === 'all' || spaces.some(s => s.id === savedActiveSpace))) {
+      activeSpaceId = savedActiveSpace;
+    } else {
+      activeSpaceId = 'all';
+    }
+
+    // Populate selects
+    populateSpaceSelects();
+
+    // Render workspace
+    render();
+    setupEventListeners();
+  }
+
+  // Populate Select drop downs
+  function populateSpaceSelects() {
+    // Modal space selector
+    taskSpaceSelect.innerHTML = '';
+    spaces.forEach(space => {
+      const option = document.createElement('option');
+      option.value = space.id;
+      option.textContent = space.name;
+      taskSpaceSelect.appendChild(option);
+    });
+  }
+
+  // Save State
+  function saveState() {
+    localStorage.setItem('spaces', JSON.stringify(spaces));
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    localStorage.setItem('activeSpaceId', activeSpaceId);
+    
+    // Simulate cloud syncing animation
+    const cloudSyncText = document.getElementById('cloud-sync-text')!;
+    cloudSyncText.textContent = 'Syncing...';
+    setTimeout(() => {
+      cloudSyncText.textContent = 'Synced to LocalStorage';
+    }, 600);
+  }
+
+  // Render everything
+  function render() {
+    renderSpaces();
+    renderTasks();
+    renderStats();
+  }
+
+  // Render Spaces Sidebar
+  function renderSpaces() {
+    spacesNavList.innerHTML = '';
+    
+    // "All" space row
+    const allTotal = tasks.filter(t => !t.completed).length;
+    const allRow = document.createElement('button');
+    allRow.type = 'button';
+    allRow.className = `w-full flex items-center justify-between px-md py-sm rounded-sm text-body-sm text-body hover:text-ink hover:bg-canvas-soft-2 border-l-2 border-transparent transition-theme cursor-pointer select-none text-left ${activeSpaceId === 'all' ? 'active-space-row' : ''}`;
+    allRow.innerHTML = `
+      <span class="flex items-center gap-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A9 9 0 0112 3v0a9 9 0 019 9v.75m-18 0a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 12.75m-18 0V17.25A2.25 2.25 0 004.5 19.5h15a2.25 2.25 0 002.25-2.25V12.75m-18 0A2.25 2.25 0 005.25 15h13.5A2.25 2.25 0 0021 12.75"></path>
+        </svg>
+        <span>All Folders</span>
+      </span>
+      <span class="px-xs py-0.5 rounded-full bg-canvas-soft-2 border border-hairline font-mono text-[10px] text-body">${allTotal}</span>
+    `;
+    allRow.addEventListener('click', () => {
+      activeSpaceId = 'all';
+      saveState();
+      render();
+    });
+    spacesNavList.appendChild(allRow);
+
+    // Dynamic spaces
+    spaces.forEach(space => {
+      const activeCount = tasks.filter(t => t.spaceId === space.id && !t.completed).length;
+      const row = document.createElement('div');
+      row.className = `group/space w-full flex items-center justify-between px-md py-sm rounded-sm text-body-sm text-body hover:text-ink hover:bg-canvas-soft-2 border-l-2 border-transparent transition-theme cursor-pointer select-none ${activeSpaceId === space.id ? 'active-space-row' : ''}`;
+      
+      row.innerHTML = `
+        <button type="button" class="flex-1 flex items-center gap-sm text-left truncate cursor-pointer bg-transparent border-0 py-0 pl-0 pr-xs text-body hover:text-ink select-none font-inherit">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A9 9 0 0112 3v0a9 9 0 019 9v.75m-18 0a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 12.75m-18 0V17.25A2.25 2.25 0 004.5 19.5h15a2.25 2.25 0 002.25-2.25V12.75m-18 0A2.25 2.25 0 005.25 15h13.5A2.25 2.25 0 0021 12.75"></path>
+          </svg>
+          <span class="truncate">${space.name}</span>
+        </button>
+        <div class="flex items-center gap-xs">
+          <span class="px-xs py-0.5 rounded-full bg-canvas-soft-2 border border-hairline font-mono text-[10px] text-body">${activeCount}</span>
+          ${space.id !== 'inbox' ? `
+            <button type="button" class="space-delete-btn hidden group-hover/space:block p-xxs text-mute hover:text-error-deep border-0 bg-transparent cursor-pointer rounded-full" title="Delete Folder">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      // Select space listener
+      row.querySelector('button')!.addEventListener('click', () => {
+        activeSpaceId = space.id;
+        saveState();
+        render();
+      });
+
+      // Delete space listener
+      const delBtn = row.querySelector('.space-delete-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm(`Are you sure you want to delete the folder "${space.name}"? All tasks inside will be reassigned to the Inbox.`)) {
+            // Reassign tasks
+            tasks = tasks.map(t => t.spaceId === space.id ? { ...t, spaceId: 'inbox' } : t);
+            spaces = spaces.filter(s => s.id !== space.id);
+            if (activeSpaceId === space.id) {
+              activeSpaceId = 'inbox';
+            }
+            saveState();
+            populateSpaceSelects();
+            render();
+          }
+        });
+      }
+      spacesNavList.appendChild(row);
+    });
+
+    // Populate Command Palette navigation list
+    paletteDynamicSpaces.innerHTML = '';
+    
+    // All Folders palette item
+    const allPaletteItem = document.createElement('div');
+    allPaletteItem.className = 'palette-item flex items-center justify-between px-sm py-sm rounded-sm hover:bg-canvas-soft-2 text-body-sm text-ink cursor-pointer';
+    allPaletteItem.innerHTML = `
+      <span class="flex items-center gap-sm">
+        <svg class="w-4 h-4 text-body" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.377 2.24a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 3a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 3a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"></path>
+        </svg>
+        <span>Go to: All Folders</span>
+      </span>
+    `;
+    allPaletteItem.addEventListener('click', () => {
+      activeSpaceId = 'all';
+      saveState();
+      render();
+      closeCommandPalette();
+    });
+    paletteDynamicSpaces.appendChild(allPaletteItem);
+
+    // Specific folders palette items
+    spaces.forEach(space => {
+      const pItem = document.createElement('div');
+      pItem.className = 'palette-item flex items-center justify-between px-sm py-sm rounded-sm hover:bg-canvas-soft-2 text-body-sm text-ink cursor-pointer';
+      pItem.innerHTML = `
+        <span class="flex items-center gap-sm">
+          <svg class="w-4 h-4 text-body" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A9 9 0 0112 3v0a9 9 0 019 9v.75m-18 0a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 12.75m-18 0V17.25A2.25 2.25 0 004.5 19.5h15a2.25 2.25 0 002.25-2.25V12.75m-18 0A2.25 2.25 0 005.25 15h13.5A2.25 2.25 0 0021 12.75"></path>
+          </svg>
+          <span>Go to: Folder "${space.name}"</span>
+        </span>
+      `;
+      pItem.addEventListener('click', () => {
+        activeSpaceId = space.id;
+        saveState();
+        render();
+        closeCommandPalette();
+      });
+      paletteDynamicSpaces.appendChild(pItem);
+    });
+  }
+
+  // Recalculate and Render Statistics dashboard
+  function renderStats() {
+    const totalCount = tasks.length;
+    const completedCount = tasks.filter(t => t.completed).length;
+    const activeCount = totalCount - completedCount;
+    
+    // Complete Pct
+    const completePct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+    document.getElementById('stats-complete-pct')!.textContent = `${completePct}%`;
+    document.getElementById('stats-complete-bar')!.style.width = `${completePct}%`;
+    document.getElementById('stats-completed-count')!.textContent = `${completedCount} Completed`;
+    document.getElementById('stats-active-count')!.textContent = `${activeCount} Active`;
+
+    // Urgent Count
+    const urgentCount = tasks.filter(t => t.priority === 'urgent' && !t.completed).length;
+    document.getElementById('stats-urgent-count')!.textContent = `${urgentCount}`;
+    const pulse = document.getElementById('stats-urgent-pulse')!;
+    const urgentCard = document.getElementById('stats-urgent-card')!;
+    const urgentDesc = document.getElementById('stats-urgent-desc')!;
+    
+    if (urgentCount > 0) {
+      pulse.classList.remove('hidden');
+      urgentCard.classList.add('border-error-soft', 'bg-error-soft/10');
+      urgentDesc.textContent = `${urgentCount} urgent items require action.`;
+      urgentDesc.className = 'text-caption text-error-deep font-semibold animate-pulse';
+    } else {
+      pulse.classList.add('hidden');
+      urgentCard.classList.remove('border-error-soft', 'bg-error-soft/10');
+      urgentDesc.textContent = 'No immediate threats.';
+      urgentDesc.className = 'text-caption text-body';
+    }
+
+    // Total counts
+    document.getElementById('stats-total-count')!.textContent = `${totalCount}`;
+    const inboxCount = tasks.filter(t => t.spaceId === 'inbox' && !t.completed).length;
+    const customCount = tasks.filter(t => t.spaceId !== 'inbox' && !t.completed).length;
+    document.getElementById('stats-space-inbox-count')!.textContent = `${inboxCount}`;
+    document.getElementById('stats-space-custom-count')!.textContent = `${customCount}`;
+  }
+
+  // Filters & sorts tasks, clones templates
+  function renderTasks() {
+    todoListContainer.innerHTML = '';
+    
+    // Filter tasks
+    let filteredTasks = tasks.filter(task => {
+      // Space filter
+      if (activeSpaceId !== 'all' && task.spaceId !== activeSpaceId) return false;
+      
+      // Status filter
+      if (activeFilters.status === 'active' && task.completed) return false;
+      if (activeFilters.status === 'completed' && !task.completed) return false;
+      if (activeFilters.status === 'overdue') {
+        if (task.completed) return false;
+        if (!task.dueDate) return false;
+        const today = new Date().toISOString().split('T')[0];
+        if (task.dueDate >= today) return false;
+      }
+
+      // Priority filter
+      if (activeFilters.priority !== 'all' && task.priority !== activeFilters.priority) return false;
+
+      // Search filter
+      if (activeFilters.search.trim() !== '') {
+        const query = activeFilters.search.toLowerCase();
+        const inTitle = task.title.toLowerCase().includes(query);
+        const inDesc = task.description.toLowerCase().includes(query);
+        const inSubtasks = task.subtasks.some(s => s.title.toLowerCase().includes(query));
+        if (!inTitle && !inDesc && !inSubtasks) return false;
+      }
+
+      return true;
+    });
+
+    // Sort tasks
+    filteredTasks.sort((a, b) => {
+      if (activeFilters.sort === 'created-desc') return b.createdAt - a.createdAt;
+      if (activeFilters.sort === 'created-asc') return a.createdAt - b.createdAt;
+      if (activeFilters.sort === 'due-asc') {
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      }
+      if (activeFilters.sort === 'priority-desc') {
+        const weights = { urgent: 4, high: 3, medium: 2, low: 1 };
+        return weights[b.priority] - weights[a.priority];
+      }
+      return 0;
+    });
+
+    // Toggle Empty State visibility
+    if (filteredTasks.length === 0) {
+      todoEmptyState.classList.remove('hidden');
+    } else {
+      todoEmptyState.classList.add('hidden');
+    }
+
+    // Render elements
+    const template = document.getElementById('todo-item-template') as HTMLTemplateElement;
+    
+    filteredTasks.forEach(task => {
+      const clone = template.content.cloneNode(true) as HTMLElement;
+      const card = clone.querySelector('.todo-item')!;
+      card.setAttribute('data-id', task.id);
+
+      // Checkbox state
+      const checkBtn = clone.querySelector('.todo-check-btn')!;
+      const checkIcon = clone.querySelector('.check-icon')!;
+      if (task.completed) {
+        card.classList.add('opacity-60');
+        checkBtn.classList.add('bg-ink', 'dark:bg-canvas', 'border-ink', 'dark:border-canvas');
+        checkIcon.classList.remove('opacity-0');
+        checkIcon.classList.add('opacity-100');
+        clone.querySelector('.todo-title')!.classList.add('line-through', 'text-mute');
+      }
+
+      // Title & Desc
+      clone.querySelector('.todo-title')!.textContent = task.title;
+      const descEl = clone.querySelector('.todo-desc')!;
+      if (task.description) {
+        descEl.textContent = task.description;
+        descEl.classList.remove('hidden');
+      }
+
+      // Space Name Badge
+      const spaceObj = spaces.find(s => s.id === task.spaceId);
+      clone.querySelector('.todo-space-name')!.textContent = spaceObj ? spaceObj.name : 'Unknown';
+
+      // Priority Badge
+      const priorityBadge = clone.querySelector('.todo-priority-badge')!;
+      const priorityLabel = clone.querySelector('.priority-label')!;
+      priorityLabel.textContent = task.priority;
+      if (task.priority === 'urgent') {
+        priorityBadge.classList.add('bg-error-soft/30', 'text-error-deep', 'border', 'border-error-soft');
+      } else if (task.priority === 'high') {
+        priorityBadge.classList.add('bg-warning-soft/30', 'text-warning-deep', 'border', 'border-warning-soft');
+      } else if (task.priority === 'medium') {
+        priorityBadge.classList.add('bg-link-bg-soft/30', 'text-link', 'border', 'border-link-bg-soft');
+      } else {
+        priorityBadge.classList.add('bg-canvas-soft-2', 'text-mute', 'border', 'border-hairline');
+      }
+
+      // Due Date Badge
+      const dueBadge = clone.querySelector('.todo-due-badge')!;
+      if (task.dueDate) {
+        dueBadge.classList.remove('hidden');
+        const dueLabel = clone.querySelector('.due-label')!;
+        dueLabel.textContent = task.dueDate;
+        
+        const today = new Date().toISOString().split('T')[0];
+        if (task.completed) {
+          dueBadge.classList.add('text-mute');
+        } else if (task.dueDate < today) {
+          dueBadge.classList.add('text-error-deep', 'border-error-soft', 'bg-error-soft/10');
+          dueLabel.textContent = `Overdue: ${task.dueDate}`;
+        } else if (task.dueDate === today) {
+          dueBadge.classList.add('text-warning-deep', 'border-warning-soft', 'bg-warning-soft/10');
+          dueLabel.textContent = 'Today';
+        }
+      }
+
+      // Subtasks Summary Badge
+      const subtaskBadge = clone.querySelector('.todo-subtask-badge')!;
+      if (task.subtasks.length > 0) {
+        subtaskBadge.classList.remove('hidden');
+        const completedSubs = task.subtasks.filter(s => s.completed).length;
+        clone.querySelector('.subtask-fraction')!.textContent = `${completedSubs}/${task.subtasks.length}`;
+      }
+
+      // ─── Attach Handlers inside clone ───
+
+      // Toggle Task Status Check
+      checkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        task.completed = !task.completed;
+        saveState();
+        render();
+      });
+
+      // Expand Panel Details toggle
+      const expandBtn = clone.querySelector('.todo-expand-btn')!;
+      const detailsEl = clone.querySelector('.todo-details')!;
+      const expandIcon = clone.querySelector('.expand-icon')!;
+      
+      const toggleDetails = () => {
+        const isCollapsed = detailsEl.classList.contains('hidden');
+        if (isCollapsed) {
+          detailsEl.classList.remove('hidden');
+          expandIcon.classList.add('rotate-180');
+          // Load subtasks and notes
+          renderSubtasks(task, card);
+        } else {
+          detailsEl.classList.add('hidden');
+          expandIcon.classList.remove('rotate-180');
+        }
+      };
+
+      expandBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDetails();
+      });
+
+      clone.querySelector('.todo-title')!.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDetails();
+      });
+
+      // Delete Task Handler
+      clone.querySelector('.todo-delete-btn')!.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (confirm(`Delete task "${task.title}"?`)) {
+          tasks = tasks.filter(t => t.id !== task.id);
+          saveState();
+          render();
+        }
+      });
+
+      // Subtask Add Form submit handler
+      const subtaskForm = clone.querySelector('.add-subtask-form') as HTMLFormElement;
+      subtaskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = subtaskForm.querySelector('.subtask-input') as HTMLInputElement;
+        const newTitle = input.value.trim();
+        if (newTitle) {
+          const newSub: SubTask = {
+            id: `sub-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            title: newTitle,
+            completed: false
+          };
+          task.subtasks.push(newSub);
+          input.value = '';
+          saveState();
+          renderStats();
+          renderSubtasks(task, card);
+          
+          // Update summary badge dynamically
+          const completedSubs = task.subtasks.filter(s => s.completed).length;
+          subtaskBadge.classList.remove('hidden');
+          card.querySelector('.subtask-fraction')!.textContent = `${completedSubs}/${task.subtasks.length}`;
+        }
+      });
+
+      // Notes Area controller
+      const notesTextarea = clone.querySelector('.notes-textarea') as HTMLTextAreaElement;
+      const notesPreview = clone.querySelector('.notes-preview') as HTMLDivElement;
+      notesTextarea.value = task.description || '';
+      
+      // Auto-save Notes on blur
+      notesTextarea.addEventListener('blur', () => {
+        const val = notesTextarea.value.trim();
+        task.description = val;
+        saveState();
+        
+        // Show notes preview if not empty
+        if (val) {
+          notesPreview.innerHTML = renderMarkdown(val);
+          notesPreview.classList.remove('hidden');
+          notesTextarea.classList.add('hidden');
+        }
+        
+        // Update dashboard description snippet dynamically
+        const labelDesc = card.querySelector('.todo-desc')!;
+        if (val) {
+          labelDesc.textContent = val;
+          labelDesc.classList.remove('hidden');
+        } else {
+          labelDesc.classList.add('hidden');
+        }
+      });
+
+      notesPreview.addEventListener('click', () => {
+        notesPreview.classList.add('hidden');
+        notesTextarea.classList.remove('hidden');
+        notesTextarea.focus();
+      });
+
+      if (task.description) {
+        notesPreview.innerHTML = renderMarkdown(task.description);
+        notesPreview.classList.remove('hidden');
+        notesTextarea.classList.add('hidden');
+      }
+
+      todoListContainer.appendChild(clone);
+    });
+  }
+
+  // Render subtasks list inside an expanded card
+  function renderSubtasks(task: Task, cardElement: Element) {
+    const listItems = cardElement.querySelector('.subtask-list-items')!;
+    listItems.innerHTML = '';
+    
+    const subtaskTemplate = document.getElementById('subtask-item-template') as HTMLTemplateElement;
+    
+    task.subtasks.forEach(sub => {
+      const clone = subtaskTemplate.content.cloneNode(true) as HTMLElement;
+      const itemEl = clone.querySelector('.subtask-item')!;
+      itemEl.setAttribute('data-sub-id', sub.id);
+
+      const checkBtn = clone.querySelector('.subtask-check-btn')!;
+      const checkIcon = clone.querySelector('.subtask-check-icon')!;
+
+      if (sub.completed) {
+        checkBtn.classList.add('bg-ink', 'dark:bg-canvas', 'border-ink', 'dark:border-canvas');
+        checkIcon.classList.remove('opacity-0');
+        checkIcon.classList.add('opacity-100');
+        clone.querySelector('.subtask-title')!.classList.add('line-through', 'text-mute');
+      }
+
+      clone.querySelector('.subtask-title')!.textContent = sub.title;
+
+      // Toggle Subtask Checked status
+      checkBtn.addEventListener('click', () => {
+        sub.completed = !sub.completed;
+        saveState();
+        renderStats();
+        renderSubtasks(task, cardElement);
+        
+        // Update master item summary badge
+        const completedSubs = task.subtasks.filter(s => s.completed).length;
+        cardElement.querySelector('.subtask-fraction')!.textContent = `${completedSubs}/${task.subtasks.length}`;
+      });
+
+      // Delete Subtask
+      clone.querySelector('.subtask-delete-btn')!.addEventListener('click', () => {
+        task.subtasks = task.subtasks.filter(s => s.id !== sub.id);
+        saveState();
+        renderStats();
+        renderSubtasks(task, cardElement);
+        
+        // Update master item summary badge
+        const completedSubs = task.subtasks.filter(s => s.completed).length;
+        if (task.subtasks.length > 0) {
+          cardElement.querySelector('.subtask-fraction')!.textContent = `${completedSubs}/${task.subtasks.length}`;
+        } else {
+          cardElement.querySelector('.todo-subtask-badge')!.classList.add('hidden');
+        }
+      });
+
+      listItems.appendChild(clone);
+    });
+
+    // Update progress elements
+    const total = task.subtasks.length;
+    const completed = task.subtasks.filter(s => s.completed).length;
+    const progressPct = total > 0 ? Math.round((completed / total) * 100) : 0;
+    
+    cardElement.querySelector('.subtasks-progress-pct')!.textContent = `${progressPct}% Done`;
+    (cardElement.querySelector('.subtasks-progress-bar') as HTMLElement).style.width = `${progressPct}%`;
+  }
+
+  // Setup Core Event Observers
+  function setupEventListeners() {
+    // Search input
+    taskSearchInput.addEventListener('input', () => {
+      activeFilters.search = taskSearchInput.value;
+      renderTasks();
+    });
+
+    // Priority filter selector
+    priorityFilterSelect.addEventListener('change', () => {
+      activeFilters.priority = priorityFilterSelect.value;
+      renderTasks();
+    });
+
+    // Sort select
+    taskSortSelect.addEventListener('change', () => {
+      activeFilters.sort = taskSortSelect.value;
+      renderTasks();
+    });
+
+    // Status tabs filters selector
+    statusFilterPills.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.classList.contains('tab-pill')) {
+        // Toggle pill visual active states
+        statusFilterPills.querySelectorAll('.tab-pill').forEach(btn => {
+          btn.classList.remove('active-pill');
+          btn.setAttribute('aria-selected', 'false');
+        });
+        target.classList.add('active-pill');
+        target.setAttribute('aria-selected', 'true');
+        
+        // Apply status
+        activeFilters.status = target.dataset.status!;
+        renderTasks();
+      }
+    });
+
+    // Create space submit
+    createSpaceForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = newSpaceNameInput.value.trim();
+      if (name) {
+        // Check duplication
+        if (spaces.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+          alert('A folder with this name already exists.');
+          return;
+        }
+        const newSpace: Space = {
+          id: name.toLowerCase().replace(/\s+/g, '-'),
+          name: name
+        };
+        spaces.push(newSpace);
+        newSpaceNameInput.value = '';
+        saveState();
+        populateSpaceSelects();
+        render();
+      }
+    });
+
+    // Reset app state action
+    footerResetBtn.addEventListener('click', () => {
+      if (confirm('Reset to default developer seeds? This will erase all your custom folders and tasks.')) {
+        localStorage.clear();
+        window.location.reload();
+      }
+    });
+
+    // Urgent card stats filter click
+    statsUrgentCard.addEventListener('click', () => {
+      // Switch filters to display Urgent active items
+      activeFilters.priority = 'urgent';
+      activeFilters.status = 'active';
+      priorityFilterSelect.value = 'urgent';
+      
+      // Update pill selected visual
+      statusFilterPills.querySelectorAll('.tab-pill').forEach(btn => {
+        btn.classList.remove('active-pill');
+        btn.setAttribute('aria-selected', 'false');
+        if ((btn as HTMLElement).dataset.status === 'active') {
+          btn.classList.add('active-pill');
+          btn.setAttribute('aria-selected', 'true');
+        }
+      });
+
+      renderTasks();
+    });
+
+    // ─── Modal Dialog Event binds ───
+    createCentredBtn.addEventListener('click', openTaskModal);
+    emptyStateCreateBtn.addEventListener('click', openTaskModal);
+    modalCloseBtn.addEventListener('click', closeTaskModal);
+    modalCancelBtn.addEventListener('click', closeTaskModal);
+
+    // Cancel model click outside
+    createTaskModal.addEventListener('click', (e) => {
+      if (e.target === createTaskModal) {
+        closeTaskModal();
+      }
+    });
+
+    // Modal priority selector segmented button click
+    prioritySegmentedControl.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.classList.contains('priority-btn')) {
+        prioritySegmentedControl.querySelectorAll('.priority-btn').forEach(btn => {
+          btn.classList.remove('active-priority');
+          btn.setAttribute('aria-checked', 'false');
+        });
+        target.classList.add('active-priority');
+        target.setAttribute('aria-checked', 'true');
+        activeModalPriority = target.dataset.val as any;
+      }
+    });
+
+    // Modal form submit
+    createTaskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = taskTitleInput.value.trim();
+      const desc = taskDescInput.value.trim();
+      const spaceId = taskSpaceSelect.value;
+      const dueDate = taskDuedateInput.value;
+
+      if (title) {
+        const newTask: Task = {
+          id: `task-${Date.now()}`,
+          title: title,
+          description: desc,
+          priority: activeModalPriority,
+          dueDate: dueDate,
+          completed: false,
+          spaceId: spaceId,
+          subtasks: [],
+          createdAt: Date.now()
+        };
+
+        tasks.push(newTask);
+        saveState();
+        closeTaskModal();
+        render();
+
+        // Automatically switch viewport to view the newly created space if not in it
+        if (activeSpaceId !== 'all' && activeSpaceId !== spaceId) {
+          activeSpaceId = spaceId;
+          saveState();
+          render();
+        }
+      }
+    });
+
+    // ─── Command Palette Event Binds ───
+    headerPaletteBtn.addEventListener('click', openCommandPalette);
+    paletteCloseBtn.addEventListener('click', closeCommandPalette);
+    commandPalette.addEventListener('click', (e) => {
+      if (e.target === commandPalette) {
+        closeCommandPalette();
+      }
+    });
+
+    // Command palette search input filter
+    paletteSearchInput.addEventListener('input', () => {
+      filterPaletteItems(paletteSearchInput.value);
+    });
+
+    // Command palette list clicks
+    paletteResultsList.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement).closest('.palette-item') as HTMLElement;
+      if (target) {
+        executeCommandAction(target.dataset.action);
+      }
+    });
+
+    // Theme toggle button click
+    themeToggleBtn.addEventListener('click', toggleTheme);
+
+    // Global keyboard triggers
+    window.addEventListener('keydown', (e) => {
+      // Ctrl+K or Cmd+K
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (commandPalette.classList.contains('hidden')) {
+          openCommandPalette();
+        } else {
+          closeCommandPalette();
+        }
+        return;
+      }
+
+      // Close modal/palette on ESC
+      if (e.key === 'Escape') {
+        closeTaskModal();
+        closeCommandPalette();
+        return;
+      }
+
+      // Single-character shortcuts (only trigger when not typing in form fields)
+      const activeEl = document.activeElement;
+      const isTyping = activeEl && (
+        activeEl.tagName === 'INPUT' || 
+        activeEl.tagName === 'TEXTAREA' || 
+        activeEl.tagName === 'SELECT'
+      );
+
+      if (!isTyping) {
+        const key = e.key.toLowerCase();
+        if (key === 'n') {
+          e.preventDefault();
+          openTaskModal();
+        } else if (key === 'd') {
+          e.preventDefault();
+          toggleTheme();
+        } else if (key === 's') {
+          e.preventDefault();
+          newSpaceNameInput.focus();
+        } else if (key === 'c') {
+          e.preventDefault();
+          clearCompletedTasks();
+        }
+      } else if (!commandPalette.classList.contains('hidden')) {
+        // Arrow navigation inside command palette
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          navigatePaletteList(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          navigatePaletteList(-1);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const activeItem = paletteResultsList.querySelector('.active-item') as HTMLElement;
+          if (activeItem) {
+            executeCommandAction(activeItem.dataset.action);
+          }
+        }
+      }
+    });
+  }
+
+  // Open task creation modal
+  function openTaskModal() {
+    createTaskModal.classList.remove('hidden');
+    setTimeout(() => {
+      createTaskModal.classList.remove('opacity-0');
+      createTaskModal.querySelector('.scale-95')?.classList.remove('scale-95');
+    }, 50);
+
+    // Clear and focus
+    createTaskForm.reset();
+    activeModalPriority = 'medium';
+    prioritySegmentedControl.querySelectorAll('.priority-btn').forEach(btn => {
+      btn.classList.remove('active-priority');
+      btn.setAttribute('aria-checked', 'false');
+      if ((btn as HTMLElement).dataset.val === 'medium') {
+        btn.classList.add('active-priority');
+        btn.setAttribute('aria-checked', 'true');
+      }
+    });
+
+    // Default select active space in modal dropdown
+    if (activeSpaceId !== 'all') {
+      taskSpaceSelect.value = activeSpaceId;
+    } else {
+      taskSpaceSelect.value = 'inbox';
+    }
+
+    setTimeout(() => taskTitleInput.focus(), 150);
+  }
+
+  // Close task modal
+  function closeTaskModal() {
+    createTaskModal.classList.add('opacity-0');
+    createTaskModal.querySelector('.max-w-lg')?.classList.add('scale-95');
+    setTimeout(() => {
+      createTaskModal.classList.add('hidden');
+    }, 200);
+  }
+
+  // Open Command Palette
+  function openCommandPalette() {
+    commandPalette.classList.remove('hidden');
+    setTimeout(() => {
+      commandPalette.classList.remove('opacity-0');
+      commandPalette.querySelector('.scale-95')?.classList.remove('scale-95');
+    }, 50);
+
+    paletteSearchInput.value = '';
+    filterPaletteItems('');
+    setTimeout(() => paletteSearchInput.focus(), 150);
+  }
+
+  // Close Command Palette
+  function closeCommandPalette() {
+    commandPalette.classList.add('opacity-0');
+    commandPalette.querySelector('.max-w-xl')?.classList.add('scale-95');
+    setTimeout(() => {
+      commandPalette.classList.add('hidden');
+    }, 200);
+  }
+
+  // Theme Toggler
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.contains('dark');
+    if (isDark) {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    } else {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    }
+  }
+
+  // Clear completed tasks
+  function clearCompletedTasks() {
+    const completedCount = tasks.filter(t => t.completed).length;
+    if (completedCount === 0) {
+      return;
+    }
+    if (confirm(`Are you sure you want to clear ${completedCount} completed tasks?`)) {
+      tasks = tasks.filter(t => !t.completed);
+      saveState();
+      render();
+    }
+  }
+
+  // Filter Command list based on search
+  function filterPaletteItems(query: string) {
+    const cleanQuery = query.trim().toLowerCase();
+    const items = paletteResultsList.querySelectorAll('.palette-item') as NodeListOf<HTMLElement>;
+    let activeIndex = -1;
+
+    items.forEach((item, index) => {
+      const text = item.textContent?.toLowerCase() || '';
+      if (text.includes(cleanQuery)) {
+        item.classList.remove('hidden');
+        item.classList.remove('active-item');
+        if (activeIndex === -1) {
+          activeIndex = index;
+          item.classList.add('active-item');
+        }
+      } else {
+        item.classList.add('hidden');
+        item.classList.remove('active-item');
+      }
+    });
+  }
+
+  // Keyboard navigation inside Palette List
+  function navigatePaletteList(direction: number) {
+    const visibleItems = Array.from(paletteResultsList.querySelectorAll('.palette-item:not(.hidden)')) as HTMLElement[];
+    if (visibleItems.length === 0) return;
+
+    let currentIndex = visibleItems.findIndex(item => item.classList.contains('active-item'));
+    visibleItems[currentIndex]?.classList.remove('active-item');
+
+    currentIndex += direction;
+    if (currentIndex >= visibleItems.length) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = visibleItems.length - 1;
+
+    visibleItems[currentIndex].classList.add('active-item');
+    // Scroll into view
+    visibleItems[currentIndex].scrollIntoView({ block: 'nearest' });
+  }
+
+  // Run command action
+  function executeCommandAction(action: string | undefined) {
+    if (!action) return;
+    
+    closeCommandPalette();
+
+    if (action === 'new-task') {
+      setTimeout(openTaskModal, 150);
+    } else if (action === 'new-space') {
+      setTimeout(() => newSpaceNameInput.focus(), 150);
+    } else if (action === 'toggle-theme') {
+      toggleTheme();
+    } else if (action === 'clear-completed') {
+      clearCompletedTasks();
+    }
+  }
+
+  // Trigger init on DOM load
+  window.addEventListener('DOMContentLoaded', init);
+</script>

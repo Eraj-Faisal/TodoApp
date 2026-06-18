@@ -1,0 +1,141 @@
+---
+// src/components/TodoItem.astro
+---
+
+<template id="todo-item-template">
+  <div class="todo-item group relative bg-canvas border border-hairline rounded-md p-lg transition-theme shadow-lvl-2 hover:shadow-lvl-3 focus-within:border-hairline-strong mb-sm" data-id="">
+    <!-- Main Item Row -->
+    <div class="flex items-start gap-md">
+      <!-- Checkbox Container -->
+      <div class="flex items-center h-6">
+        <button type="button" class="todo-check-btn w-5 h-5 rounded-full border border-hairline-strong flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 bg-canvas cursor-pointer" aria-label="Toggle task status">
+          <svg class="check-icon w-3.5 h-3.5 text-on-primary fill-none stroke-current opacity-0 stroke-2 transition-all duration-200" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Content Area -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-sm">
+          <div>
+            <h3 class="todo-title text-body-md-strong text-ink truncate select-text cursor-pointer hover:text-link duration-150"></h3>
+            <p class="todo-desc text-body-sm text-body mt-xxs hidden select-text line-clamp-2"></p>
+          </div>
+          
+          <!-- Actions Container -->
+          <div class="flex items-center gap-xs opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 ml-sm shrink-0">
+            <!-- Expand Subtasks/Notes button -->
+            <button type="button" class="todo-expand-btn p-xs text-body hover:text-ink hover:bg-canvas-soft-2 rounded-full border border-transparent hover:border-hairline transition-theme duration-150 cursor-pointer" title="Show Notes & Subtasks">
+              <svg class="expand-icon w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+              </svg>
+            </button>
+            <!-- Delete Button -->
+            <button type="button" class="todo-delete-btn p-xs text-error-deep hover:bg-error-soft/30 rounded-full border border-transparent hover:border-error-soft transition-theme duration-150 cursor-pointer" title="Delete Task">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.34 9m-4.72 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Badges / Metadata Footer -->
+        <div class="flex flex-wrap items-center gap-xs mt-sm text-caption">
+          <!-- Space Badge -->
+          <span class="todo-space-badge px-xs py-0.5 rounded-full bg-canvas-soft border border-hairline text-body font-medium flex items-center gap-xxs">
+            <svg class="w-3 h-3 text-body" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A9 9 0 0112 3v0a9 9 0 019 9v.75m-18 0a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 12.75m-18 0V17.25A2.25 2.25 0 004.5 19.5h15a2.25 2.25 0 002.25-2.25V12.75m-18 0A2.25 2.25 0 005.25 15h13.5A2.25 2.25 0 0021 12.75"></path>
+            </svg>
+            <span class="todo-space-name truncate max-w-[80px]">Inbox</span>
+          </span>
+
+          <!-- Priority Badge -->
+          <span class="todo-priority-badge px-xs py-0.5 rounded-full flex items-center gap-xxs uppercase tracking-wider font-semibold text-[10px]">
+            <span class="priority-label">Medium</span>
+          </span>
+
+          <!-- Due Date Badge -->
+          <span class="todo-due-badge px-xs py-0.5 rounded-full bg-canvas-soft border border-hairline text-body flex items-center gap-xxs hidden">
+            <svg class="w-3 h-3 text-body" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"></path>
+            </svg>
+            <span class="due-label">Today</span>
+          </span>
+          
+          <!-- Subtask summary badge -->
+          <span class="todo-subtask-badge px-xs py-0.5 rounded-full bg-canvas-soft-2 border border-hairline text-body-sm font-mono flex items-center gap-xxs hidden">
+            <svg class="w-3 h-3 text-body" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span class="subtask-fraction">0/0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Expanded Section (Notes & Subtasks) -->
+    <div class="todo-details border-t border-hairline mt-md pt-md hidden">
+      <!-- Subtasks Area -->
+      <div class="todo-subtasks-section mb-lg">
+        <h4 class="text-caption-mono uppercase tracking-wider text-body mb-sm flex items-center justify-between">
+          <span>Checklist Subtasks</span>
+          <span class="subtasks-progress-pct text-[10px] text-mute font-semibold">0% Done</span>
+        </h4>
+        
+        <!-- Progress Bar -->
+        <div class="w-full bg-canvas-soft-2 h-1.5 rounded-full overflow-hidden border border-hairline mb-md">
+          <div class="subtasks-progress-bar bg-success h-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <!-- Subtask List Container -->
+        <div class="subtask-list-items space-y-xs mb-sm">
+          <!-- Dynamically inserted subtask items -->
+        </div>
+
+        <!-- Add Subtask Form -->
+        <form class="add-subtask-form flex items-center gap-xs">
+          <input type="text" placeholder="Add subtask checklist item..." class="subtask-input flex-1 bg-canvas border border-hairline rounded-sm px-sm py-xxs h-8 text-body-sm focus:outline-none focus:border-hairline-strong transition-theme" required />
+          <button type="submit" class="p-xxs bg-canvas hover:bg-canvas-soft-2 border border-hairline hover:border-hairline-strong rounded-sm h-8 w-8 flex items-center justify-center transition-theme cursor-pointer" title="Add Subtask">
+            <svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Notes Area -->
+      <div class="todo-notes-section">
+        <h4 class="text-caption-mono uppercase tracking-wider text-body mb-sm">Notes</h4>
+        
+        <!-- Interactive Notes Editor / Preview -->
+        <div class="relative group/notes">
+          <textarea class="notes-textarea w-full min-h-[80px] bg-canvas border border-hairline rounded-sm p-sm text-code text-ink focus:outline-none focus:border-hairline-strong transition-theme resize-y placeholder:text-mute font-mono" placeholder="Add detailed notes here (markdown style supported)..."></textarea>
+          
+          <!-- Static/Rendered Note Preview -->
+          <div class="notes-preview border border-hairline bg-canvas-soft-2 rounded-sm p-sm text-code text-body select-text hidden font-mono"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Blueprint for Subtask checklist elements -->
+<template id="subtask-item-template">
+  <div class="subtask-item flex items-center justify-between gap-sm p-xxs hover:bg-canvas-soft border-b border-hairline last:border-b-0" data-sub-id="">
+    <div class="flex items-center gap-xs flex-1 min-w-0">
+      <button type="button" class="subtask-check-btn w-4 h-4 rounded-full border border-hairline-strong flex items-center justify-center transition-all bg-canvas cursor-pointer shrink-0" aria-label="Toggle subtask">
+        <svg class="subtask-check-icon w-2.5 h-2.5 text-on-primary fill-none stroke-current opacity-0 stroke-2" viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
+      <span class="subtask-title text-body-sm text-ink truncate select-text"></span>
+    </div>
+    
+    <button type="button" class="subtask-delete-btn p-1 text-mute hover:text-error-deep transition-colors cursor-pointer" title="Delete Subtask">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+</template>
